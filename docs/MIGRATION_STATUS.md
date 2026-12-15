@@ -32,3 +32,11 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Attack checks now use the fighter's facing direction instead of a full-circle radius.
 - HUD reports the current combo stage.
 - This remains a local browser prototype; the attack timings and balance require hands-on playtesting.
+
+## 2.4 sprite animation integration pass
+- Added a sprite-sheet loader for Kiro idle, walk, run, attack-hit, hurt, and death states.
+- Added frame-rate metadata and directional horizontal flipping based on facing.
+- Kept procedural rendering as a safe fallback when the image assets are not present.
+- Added animation metadata JSON under `client/assets/art/characters/kiro/animation.json`.
+- **Asset migration is still incomplete:** the PNG sprite sheets themselves have not yet been uploaded to this repository, so the preview will continue to use procedural fallback until those files are added.
+- This is an animation integration scaffold, not a verified production animation result. The original sheets are single-row atlases with different source frame heights; visual alignment and frame trimming still need an asset QA pass.
