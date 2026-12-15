@@ -1,0 +1,50 @@
+{
+  "idle": {
+    "file": "../assets/art/characters/kiro/idle.png",
+    "frames": 35,
+    "frameWidth": 58.51428571428571,
+    "frameHeight": 58,
+    "fps": 9,
+    "loop": true
+  },
+  "walk": {
+    "file": "../assets/art/characters/kiro/walk.png",
+    "frames": 51,
+    "frameWidth": 40.15686274509804,
+    "frameHeight": 40,
+    "fps": 16,
+    "loop": true
+  },
+  "run": {
+    "file": "../assets/art/characters/kiro/run.png",
+    "frames": 14,
+    "frameWidth": 146.28571428571428,
+    "frameHeight": 146,
+    "fps": 18,
+    "loop": true
+  },
+  "hit": {
+    "file": "../assets/art/characters/kiro/hit.png",
+    "frames": 90,
+    "frameWidth": 22.755555555555556,
+    "frameHeight": 22,
+    "fps": 24,
+    "loop": false
+  },
+  "hurt": {
+    "file": "../assets/art/characters/kiro/hurt.png",
+    "frames": 58,
+    "frameWidth": 35.310344827586206,
+    "frameHeight": 35,
+    "fps": 18,
+    "loop": false
+  },
+  "death": {
+    "file": "../assets/art/characters/kiro/death.png",
+    "frames": 62,
+    "frameWidth": 33.03225806451613,
+    "frameHeight": 33,
+    "fps": 14,
+    "loop": false
+  }
+}
