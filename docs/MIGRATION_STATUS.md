@@ -24,3 +24,11 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 4. Add attack state machine, frame events, hitboxes, hitstop, knockback, and defensive timing.
 5. Implement deterministic room simulation and authoritative multiplayer synchronization.
 6. Add WeChat/Douyin input, lifecycle, networking, and packaging adapters.
+
+## 2.3.1 combat pass
+- Added a directional light-attack chain with three stages and a short input buffer window.
+- Third light hit has increased reach, damage, knockback, and stronger impact particles.
+- Heavy attack is now a separate finisher with stronger knockback and a short forward impulse.
+- Attack checks now use the fighter's facing direction instead of a full-circle radius.
+- HUD reports the current combo stage.
+- This remains a local browser prototype; the attack timings and balance require hands-on playtesting.
