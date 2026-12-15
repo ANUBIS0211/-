@@ -3,14 +3,14 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101613;color:#eee;font-family:system-ui,"Microsoft YaHei",sans-serif}#wrap{height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#34403a,#0b100e)}canvas{width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block;image-rendering:auto;box-shadow:0 12px 60px #000b}#hud{position:fixed;left:16px;top:12px;padding:9px 13px;background:#101915c9;border:1px solid #a69a7955;border-radius:10px;font-size:12px;letter-spacing:.04em}#help{position:fixed;right:16px;top:12px;padding:9px 13px;background:#101915c9;border:1px solid #a69a7955;border-radius:10px;font-size:12px;color:#d6d0bc}#controls{position:fixed;right:20px;bottom:18px;display:flex;gap:10px}button{border:1px solid #d2c39a88;background:linear-gradient(#554c3c,#242b25);color:#fff;border-radius:50%;width:66px;height:66px;font-weight:700;box-shadow:0 4px 16px #0009;touch-action:none}button:active{transform:scale(.94);background:#806a49}#status{position:fixed;left:16px;bottom:16px;color:#c5bda8;font-size:11px}
 </style></head><body><div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
-<div id="hud">PIXEL BRAWL 2.3 · ISOMETRIC COMBAT <span id="hp">　HP 100</span></div><div id="help">WASD / 方向键移动 · J 轻击 · K 重击 · L 防御</div><div id="status">原创暗黑奇幻场景原型 · 镜头左下 → 右上 · 地图约 3×3 屏</div>
+<div id="hud">PIXEL BRAWL 2.3.1 · COMBO & HIT FEEL <span id="hp">　HP 100</span></div><div id="help">WASD / 方向键移动 · J 轻击 · K 重击 · L 防御</div><div id="status">原创暗黑奇幻场景原型 · 镜头左下 → 右上 · 地图约 3×3 屏</div>
 <div id="controls"><button data-key="j">轻攻击</button><button data-key="k">重攻击</button><button data-key="l">防御</button></div>
 <script>
 (()=>{'use strict';
 const c=document.querySelector('#game'),g=c.getContext('2d'),W=960,H=540;
 const world={w:2880,h:1620},cam={x:0,y:0};
 const keys={};let last=0,shake=0,particles=[];
-const player={x:1370,y:850,vx:0,vy:0,hp:100,faceX:1,faceY:0,gait:0,attack:0,heavy:false,guard:false,hit:0};
+const player={x:1370,y:850,vx:0,vy:0,hp:100,faceX:1,faceY:0,gait:0,attack:0,heavy:false,guard:false,hit:0,comboStep:0,comboWindow:0,hitStop:0};
 const foes=[{x:1600,y:720,hp:100,phase:0},{x:1130,y:990,hp:100,phase:2.1}];
 const props=[{x:1040,y:620,r:54,type:'pillar'},{x:1760,y:600,r:62,type:'statue'},{x:1850,y:1080,r:58,type:'pillar'},{x:850,y:1120,r:64,type:'statue'},{x:1450,y:420,r:48,type:'brazier'},{x:2050,y:850,r:50,type:'brazier'}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
@@ -44,11 +44,37 @@ function effects(dt){for(let i=particles.length-1;i>=0;i--){let p=particles[i];p
 function burst(x,y,heavy){let p=screen(x,y);for(let i=0;i<(heavy?26:13);i++){let a=Math.random()*Math.PI*2,v=60+Math.random()*220;particles.push({x:p.x,y:p.y-30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.25+Math.random()*.35,max:.6,size:2+Math.random()*4,color:heavy?'#ff7957':'#f5e5b7'})}}
 function collide(a){for(const o of props){let dx=a.x-o.x,dy=a.y-o.y,d=len(dx,dy)||1,min=o.r+25;if(d<min){a.x=o.x+dx/d*min;a.y=o.y+dy/d*min;let dot=(a.vx*dx+a.vy*dy)/(d*d);if(dot<0){a.vx-=dot*dx;a.vy-=dot*dy}}}}
 function move(a,ix,iy,dt){let l=len(ix,iy);if(l>1){ix/=l;iy/=l}let tx=ix*210,ty=iy*210,rate=l?1250:1650;const approach=(v,t,n)=>v<t?Math.min(t,v+n):Math.max(t,v-n);a.vx=approach(a.vx||0,tx,rate*dt);a.vy=approach(a.vy||0,ty,rate*dt);if(!l&&len(a.vx,a.vy)<5)a.vx=a.vy=0;let ox=a.x,oy=a.y;a.x=clamp(a.x+a.vx*dt,80,world.w-80);a.y=clamp(a.y+a.vy*dt,80,world.h-80);collide(a);let sp=len(a.x-ox,a.y-oy)/Math.max(dt,.001);a.gait=(a.gait||0)+sp*dt*.07;if(sp>10){a.faceX=Math.abs(a.x-ox)>Math.abs(a.y-oy)?Math.sign(a.x-ox):a.faceX;a.faceY=Math.abs(a.y-oy)>8?Math.sign(a.y-oy):a.faceY}}
-function attack(a,heavy){if(a.attack>0)return;a.attack=heavy?.43:.25;a.heavy=heavy;let range=heavy?150:112;for(const f of foes){if(f.hp<=0)continue;let d=len(f.x-a.x,f.y-a.y);if(d<range){f.hp-=heavy?27:12;f.hit=.14;f.x+=a.faceX*(heavy?70:35);f.y+=a.faceY*(heavy?70:35);burst(f.x,f.y,heavy);shake=heavy?9:4}}burst(a.x+a.faceX*55,a.y+a.faceY*55,heavy)}
-function update(dt,now){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);move(player,ix,iy,dt);player.attack=Math.max(0,player.attack-dt);player.hit=Math.max(0,player.hit-dt);player.guard=!!keys.l;
+function attack(a,heavy){
+ let combo=0;
+ if(!heavy){
+  if(a.attack>0&&a.heavy)return;
+  if(a.comboWindow>0)a.comboStep=Math.min(3,(a.comboStep||0)+1);else a.comboStep=1;
+  combo=a.comboStep;a.comboWindow=.62;a.attack=[0,.27,.3,.39][combo]; 
+ }else{
+  if(a.attack>0)return;
+  a.comboStep=0;a.comboWindow=0;a.attack=.48;
+ }
+ a.heavy=heavy;a.hitStop=heavy?.075:.035;
+ const range=heavy?178:(combo===3?145:124),damage=heavy?32:([0,13,16,23][combo]);
+ const fx=a.faceX||1,fy=a.faceY||0;
+ for(const f of foes){
+  if(f.hp<=0)continue;
+  const dx=f.x-a.x,dy=f.y-a.y,d=len(dx,dy)||1;
+  const facing=(dx*fx+dy*fy)/d;
+  if(d<range&&facing>-.05){
+   f.hp=Math.max(0,f.hp-damage);f.hit=.18;
+   const knock=heavy?104:(combo===3?82:42);
+   f.x+=dx/d*knock;f.y+=dy/d*knock;
+   burst(f.x,f.y,heavy||combo===3);shake=heavy?11:(combo===3?8:4);
+  }
+ }
+ if(heavy){a.vx+=fx*135;a.vy+=fy*135;}
+ burst(a.x+fx*65,a.y+fy*65,heavy||combo===3);
+}
+function update(dt,now){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);move(player,ix,iy,dt);player.attack=Math.max(0,player.attack-dt);player.comboWindow=Math.max(0,player.comboWindow-dt);if(player.comboWindow===0)player.comboStep=0;player.hitStop=Math.max(0,player.hitStop-dt);player.hit=Math.max(0,player.hit-dt);player.guard=!!keys.l;
 foes.forEach((f,i)=>{f.attack=Math.max(0,(f.attack||0)-dt);f.hit=Math.max(0,(f.hit||0)-dt);let dx=player.x-f.x,dy=player.y-f.y,d=len(dx,dy);if(d>125)move(f,dx/d,dy/d,dt);else{move(f,0,0,dt);if(!f.attack){f.attack=.6;player.hp=Math.max(0,player.hp-(player.guard?1:5));player.hit=.1}}});
 cam.x=clamp(player.x, W*.68,world.w-W*.68);cam.y=clamp(player.y,H*.68,world.h-H*.68);cam.x=clamp(cam.x-W*.5,0,world.w);cam.y=clamp(cam.y-H*.5,0,world.h);shake=Math.max(0,shake-dt*24);
-document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp);
+document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
 }
 function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();props.slice().sort((a,b)=>a.y-b.y).forEach(drawProp);const actors=[...foes.map(f=>({a:f,color:'#9b7950'})),{a:player,color:'#713d43',player:true}].sort((a,b)=>a.a.y-b.a.y);actors.forEach(o=>fighter(o.a,o.color,now,o.player));effects(dt);g.restore();g.fillStyle='#fff';g.font='12px system-ui';g.fillText('3× WORLD · CAMERA FOLLOW · DEPTH SORT',W-260,H-18)}
 function frame(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt,t);render(dt,t);requestAnimationFrame(frame)}
