@@ -40,3 +40,9 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Added animation metadata JSON under `client/assets/art/characters/kiro/animation.json`.
 - **Asset migration is still incomplete:** the PNG sprite sheets themselves have not yet been uploaded to this repository, so the preview will continue to use procedural fallback until those files are added.
 - This is an animation integration scaffold, not a verified production animation result. The original sheets are single-row atlases with different source frame heights; visual alignment and frame trimming still need an asset QA pass.
+
+## 2.4.1 depth and facing pass
+- Unified props and fighters into one ground-anchor Y-sorted render list, allowing a pillar/statue to occlude a fighter behind it and a fighter to appear in front when appropriate.
+- Sprite animation frame time now advances per fighter and resets on animation-state transitions instead of deriving every animation frame from global wall-clock time.
+- Sprite orientation now rotates according to the isometric-projected movement/facing vector rather than only flipping horizontally.
+- The PNG sheets remain absent from the repository; procedural fallback is still expected until the original art assets are uploaded and their actual atlas dimensions are verified.
