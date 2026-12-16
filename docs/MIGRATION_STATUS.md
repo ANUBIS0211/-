@@ -58,3 +58,12 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Corrected preview asset URLs to `idle.png`, `walk.png`, `run.png`, `hit.png`, `hurt.png`, `death.png`, `dash.png`, `jump_unused.png`, and `crouch_walk.png`.
 - Generated a compact downloadable asset bundle with the nine original RGBA PNG strips and matching animation metadata.
 - **GitHub binary upload is still pending**: this connector exposes text/file-content operations but no direct local-file upload operation for these binary PNGs. The downloadable bundle is ready for manual upload into `client/assets/art/characters/kiro/`.
+
+
+## 2.5.2 survival combat feedback pass
+- Added one-time +10 HP recovery (10% of the player's 100 HP maximum) when either AI opponent is defeated.
+- Defeated AI fighters are removed from the arena render and no longer run their attack/approach update.
+- HUD now shows the remaining AI count (0–2).
+- Added brief global hit-stop on successful hits, with a stronger pause for heavy attacks and the third light-combo hit.
+- This pass is code-reviewed by source inspection only; no browser runtime or automated test runner is configured in this repository.
+- Kiro PNG sprite sheets are still not committed; the character renderer therefore continues to use the procedural fallback until assets are uploaded.
