@@ -47,3 +47,12 @@ The generated concept sheet is only a static visual direction reference. It is n
 - Corrected eight-way row selection for screen-space vectors: east=5, south-east=6, south=7, south-west=0, west=1, north-west=2, north=3, north-east=4, matching the supplied atlas row ordering.
 - Added distinct light attack clips: Melee, Melee2, and MeleeSpin mapped to combo stages 1–3.
 - Runtime still needs the binary PNG atlas folder uploaded to `client/assets/knight/` before the preview can display the supplied knight.
+
+## 2.8.3 delivered runtime bundle alignment
+- Verified the downloadable bundle contains 18 PNG sheets plus `atlas.json`; every PNG is 1920×1024 RGBA with 15 columns × 8 directional rows and 128×128 cells.
+- Corrected preview clip paths and case to match the bundle's actual lowercase filenames (including `light_attack_2.png`, `light_attack_3.png`, `heavy_attack.png`, `guard_start.png`, and `dodge_roll.png`).
+- Removed the invalid fallback reference to a nonexistent `hit.png` sheet; an unavailable animation now cleanly falls through to the procedural fighter renderer.
+- Animation frame time now advances using render delta time (clamped) instead of a hard-coded 1/60 per render.
+- Added metadata entries for guard start, backwards run, strafing, 180-degree turn, and unsheathing. The directional row map remains aligned with the atlas order: SW, W, NW, N, NE, E, SE, S.
+- **Binary PNG upload remains pending.** The GitHub connection can update text files, but this workflow has not uploaded the 18 binary sheets. Extract the supplied runtime ZIP into `client/assets/knight/` before browser verification.
+- Verification performed: ZIP inventory and PNG dimensions checked locally; source references checked against the archive. Browser visual/runtime testing is not yet performed.
