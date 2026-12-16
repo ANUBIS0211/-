@@ -92,7 +92,7 @@ function fighter(a,color,now,isPlayer=false,dt=1/60){a.frameDt=dt;let p=screen(a
 if(drawSprite(a,p,s,now)){
  // Ground contact shadow is drawn below the sprite, then combat overlays above it.
  g.save();g.globalCompositeOperation='multiply';ellipse(p.x,p.y+2,25*s,9*s,'#17101899');g.restore();
- if(a.guard){g.save();g.strokeStyle='#e3bd78';g.lineWidth=2.5;g.shadowColor='#e6a64f';g.shadowBlur=12;g.beginPath();g.arc(p.x,p.y-39*s,35*s,-2.25,.45);g.stroke();g.restore();}
+ if(a.guard){g.save();g.strokeStyle='#e3bd78';g.lineWidth=2.5;g.shadowColor='#e6a64f';g.shadowBlur=12;g.beginPath();g.arc(p.x,p.y-39*s,35*s,-2.25,.45);g.stroke();g.restore();}if(a.blocked>0){g.save();g.globalAlpha=clamp(a.blocked/.16,0,1);g.strokeStyle='#ffe6a6';g.lineWidth=3;g.shadowColor='#ffc45d';g.shadowBlur=18;g.beginPath();g.arc(p.x+((a.faceX||1)*22*s),p.y-42*s+(a.faceY||0)*10*s,-1.2,.4);g.stroke();g.restore();}
  if(a.attack>0){
   const heavy=!!a.heavy,progress=1-clamp(a.attack/(heavy?.48:.39),0,1);
   g.save();g.translate(p.x,p.y-36*s);g.rotate(Math.atan2(a.faceY||0,a.faceX||1));
@@ -156,7 +156,7 @@ function attack(a,heavy){
  burst(a.x+fx*65,a.y+fy*65,heavy||combo===3);
 }
 function update(dt,now){globalHitStop=Math.max(0,globalHitStop-dt);if(globalHitStop>0){player.attack=Math.max(0,player.attack-dt*.15);foes.forEach(f=>f.hit=Math.max(0,(f.hit||0)-dt*.15));return;}let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);move(player,ix,iy,dt);player.attack=Math.max(0,player.attack-dt);player.comboWindow=Math.max(0,player.comboWindow-dt);if(player.comboWindow===0)player.comboStep=0;player.hitStop=Math.max(0,player.hitStop-dt);player.hit=Math.max(0,player.hit-dt);player.guard=!!keys.l;
-foes.forEach((f,i)=>{if(f.hp<=0)return;f.attack=Math.max(0,(f.attack||0)-dt);f.hit=Math.max(0,(f.hit||0)-dt);let dx=player.x-f.x,dy=player.y-f.y,d=len(dx,dy);if(d>125)move(f,dx/d,dy/d,dt);else{move(f,0,0,dt);if(!f.attack){f.attack=.6;player.hp=Math.max(0,player.hp-(player.guard?1:5));player.hit=.1}}});
+player.blocked=Math.max(0,(player.blocked||0)-dt);foes.forEach((f,i)=>{if(f.hp<=0)return;f.attack=Math.max(0,(f.attack||0)-dt);f.hit=Math.max(0,(f.hit||0)-dt);let dx=player.x-f.x,dy=player.y-f.y,d=len(dx,dy);if(d>125)move(f,dx/d,dy/d,dt);else{move(f,0,0,dt);if(!f.attack){f.attack=.6;const ex=f.x-player.x,ey=f.y-player.y,ed=len(ex,ey)||1;const facing=(ex*(player.faceX||1)+ey*(player.faceY||0))/ed;const blocked=player.guard&&facing>=.34;player.hp=Math.max(0,player.hp-(blocked?1:5));if(blocked){player.blocked=.16;burst(player.x+(ex/ed)*28,player.y+(ey/ed)*28,true)}else{player.hit=.1}}}});
 cam.x=clamp(player.x, W*.68,world.w-W*.68);cam.y=clamp(player.y,H*.68,world.h-H*.68);cam.x=clamp(cam.x-W*.5,0,world.w);cam.y=clamp(cam.y-H*.5,0,world.h);shake=Math.max(0,shake-dt*24);
 document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　AI '+foes.filter(f=>f.hp>0).length+'/2　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
 }
