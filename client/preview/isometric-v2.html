@@ -72,7 +72,7 @@ function drawSprite(a,p,s,now){
  g.fillStyle=halo;g.beginPath();g.ellipse(p.x,p.y-30*s,58*s,66*s,0,0,Math.PI*2);g.fill();
  g.translate(p.x,p.y);g.scale(s,s);
  g.shadowColor='#100d12';g.shadowBlur=5;g.shadowOffsetY=3;
- g.filter='saturate(1.18) contrast(1.16) brightness(1.035)';
+ g.filter='saturate(1.24) contrast(1.22) brightness(1.045) sepia(.06)';
  g.drawImage(img,sx,sy,cell,cell,-targetW*.5,-targetH,targetW,targetH);
  // Fine warm edge-light accent without replacing the source animation.
  g.shadowColor='#e6a85c';g.shadowBlur=2+pulse*1.5;g.shadowOffsetY=0;
@@ -81,7 +81,23 @@ function drawSprite(a,p,s,now){
  g.restore();return true;
 }
 function fighter(a,color,now,isPlayer=false){let p=screen(a.x,a.y),depth=clamp((a.y/world.h),0,1),s=.78+depth*.28,move=len(a.vx||0,a.vy||0),phase=a.gait||now*.006,bob=Math.abs(Math.sin(phase*2))*2.5*clamp(move/190,0,1);
-if(drawSprite(a,p,s,now)){ellipse(p.x,p.y+2,22*s,8*s,'#05080788');return;}g.save();g.translate(p.x,p.y-bob);g.scale(s,s);ellipse(0,3,25,10,'#050807aa');ellipse(0,1,20,7,'#a18d6155');
+if(drawSprite(a,p,s,now)){
+ // Ground contact shadow is drawn below the sprite, then combat overlays above it.
+ g.save();g.globalCompositeOperation='multiply';ellipse(p.x,p.y+2,25*s,9*s,'#17101899');g.restore();
+ if(a.guard){g.save();g.strokeStyle='#e3bd78';g.lineWidth=2.5;g.shadowColor='#e6a64f';g.shadowBlur=12;g.beginPath();g.arc(p.x,p.y-39*s,35*s,-2.25,.45);g.stroke();g.restore();}
+ if(a.attack>0){
+  const heavy=!!a.heavy,progress=1-clamp(a.attack/(heavy?.48:.39),0,1);
+  g.save();g.translate(p.x,p.y-36*s);g.rotate(Math.atan2(a.faceY||0,a.faceX||1));
+  g.globalAlpha=.9;g.lineCap='round';g.lineWidth=heavy?9:5;
+  g.strokeStyle=heavy?'#f06a45':'#f1d59b';g.shadowColor=g.strokeStyle;g.shadowBlur=heavy?24:14;
+  g.beginPath();g.arc(20*s,0,(42+progress*13)*s,-1.15,.72);g.stroke();
+  g.globalAlpha=.48;g.lineWidth=heavy?3:1.5;g.strokeStyle='#fff0c7';g.beginPath();g.arc(20*s,0,(47+progress*13)*s,-1.08,.65);g.stroke();
+  if(heavy){g.globalAlpha=.18;g.fillStyle='#ed6648';g.beginPath();g.moveTo(0,0);g.arc(20*s,0,64*s,-1.1,.7);g.closePath();g.fill();}
+  g.restore();
+ }
+ if(a.hit>0){g.save();g.globalAlpha=.24+Math.sin(now*.055)*.12;g.globalCompositeOperation='screen';g.fillStyle='#ffe4ad';g.beginPath();g.ellipse(p.x,p.y-42*s,25*s,38*s,0,0,Math.PI*2);g.fill();g.restore();}
+ return;
+ }g.save();g.translate(p.x,p.y-bob);g.scale(s,s);ellipse(0,3,25,10,'#050807aa');ellipse(0,1,20,7,'#a18d6155');
 const step=Math.sin(phase)*5*clamp(move/190,0,1);
 poly([{x:-13+step,y:-5},{x:-3,y:-10},{x:1,y:5},{x:-10,y:10},{x:-17,y:6}], '#292d2b','#8e8066');
 poly([{x:3,y:-10},{x:14-step,y:-5},{x:17,y:6},{x:6,y:10},{x:0,y:4}], '#292d2b','#8e8066');
@@ -143,7 +159,7 @@ function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(
  g.fillStyle=vignette;g.fillRect(0,0,W,H);
  const ember=g.createRadialGradient(W*.52,H*.48,4,W*.52,H*.48,330);
  ember.addColorStop(0,'#b36c3020');ember.addColorStop(1,'#b36c3000');g.fillStyle=ember;g.fillRect(0,0,W,H);
- g.restore();g.fillStyle='#d8c5a2';g.font='12px system-ui';g.fillText('MYTHIC ARENA · 3× WORLD · DEPTH SORT · KILL = +10 HP',W-390,H-18)}
+ g.restore();g.fillStyle='#d8c5a2';g.font='12px system-ui';g.fillText('MYTHIC ARENA · FORGED LIGHT · IMPACT TRAILS · KILL = +10 HP',W-430,H-18)}
 function frame(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt,t);render(dt,t);requestAnimationFrame(frame)}
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='j')attack(player,false);if(k==='k')attack(player,true)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
