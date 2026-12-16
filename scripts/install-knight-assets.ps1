@@ -3,6 +3,7 @@ param(
   [string]$ZipPath
 )
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $expectedBranch = "dev/2.3-isometric"
 $required = @(
@@ -25,6 +26,13 @@ $dest = Join-Path $repoRoot "client/assets/knight"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Expand-Archive -LiteralPath (Resolve-Path $ZipPath) -DestinationPath $repoRoot -Force
 & git -C $repoRoot add "client/assets/knight"
+& git -C $repoRoot diff --cached --quiet
+if ($LASTEXITCODE -eq 0) {
+  Write-Host "素材已存在且没有待提交变更；无需重复上传。" -ForegroundColor Yellow
+  exit 0
+}
 & git -C $repoRoot commit -m "assets: add HD knight directional animation atlas"
+if ($LASTEXITCODE -ne 0) { throw "Git commit failed." }
 & git -C $repoRoot push origin $expectedBranch
+if ($LASTEXITCODE -ne 0) { throw "Git push failed." }
 Write-Host "Knight atlas uploaded to GitHub branch $expectedBranch" -ForegroundColor Green
