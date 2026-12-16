@@ -61,3 +61,9 @@ The generated concept sheet is only a static visual direction reference. It is n
 - Fixed the guard state selector so the non-looping `guard_start` clip advances to the looping `guard` clip after 0.25 seconds.
 - Previously the selector returned `guardStart` on both sides of the elapsed-time condition, leaving the startup pose held indefinitely.
 - Static source check confirms the transition now has distinct startup and loop states. Browser verification still depends on uploading the PNG atlas.
+
+## 2.8.5 directional guard gameplay
+- Shield blocking now checks the angle between the player's facing vector and each enemy's attack direction.
+- A frontal block (dot threshold 0.34) applies 1 chip damage and emits a short gold impact burst; an attack from behind or outside the guard arc applies the full 5 damage and triggers the hurt state.
+- Added a brief block feedback timer and shield spark overlay.
+- Static source verification completed; actual feel/balance and browser rendering remain unverified until the atlas is installed and the preview is run.
