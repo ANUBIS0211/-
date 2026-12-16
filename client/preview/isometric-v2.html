@@ -92,7 +92,7 @@ function fighter(a,color,now,isPlayer=false,dt=1/60){a.frameDt=dt;let p=screen(a
 if(drawSprite(a,p,s,now)){
  // Ground contact shadow is drawn below the sprite, then combat overlays above it.
  g.save();g.globalCompositeOperation='multiply';ellipse(p.x,p.y+2,25*s,9*s,'#17101899');g.restore();
- if(a.guard){g.save();g.strokeStyle='#e3bd78';g.lineWidth=2.5;g.shadowColor='#e6a64f';g.shadowBlur=12;g.beginPath();g.arc(p.x,p.y-39*s,35*s,-2.25,.45);g.stroke();g.restore();}if(a.blocked>0){g.save();g.globalAlpha=clamp(a.blocked/.16,0,1);g.strokeStyle='#ffe6a6';g.lineWidth=3;g.shadowColor='#ffc45d';g.shadowBlur=18;g.beginPath();g.arc(p.x+((a.faceX||1)*22*s),p.y-42*s+(a.faceY||0)*10*s,-1.2,.4);g.stroke();g.restore();}
+ if(a.guard){g.save();g.strokeStyle='#e3bd78';g.lineWidth=2.5;g.shadowColor='#e6a64f';g.shadowBlur=12;g.beginPath();g.arc(p.x,p.y-39*s,35*s,-2.25,.45);g.stroke();g.restore();}if(a.blocked>0){g.save();g.globalAlpha=clamp(a.blocked/.16,0,1);g.strokeStyle='#ffe6a6';g.lineWidth=3;g.shadowColor='#ffc45d';g.shadowBlur=18;g.beginPath();g.arc(p.x+((a.faceX||1)*22*s),p.y-42*s+(a.faceY||0)*10*s,15*s,-1.2,.4);g.stroke();g.restore();}
  if(a.attack>0){
   const heavy=!!a.heavy,progress=1-clamp(a.attack/(heavy?.48:.39),0,1);
   g.save();g.translate(p.x,p.y-36*s);g.rotate(Math.atan2(a.faceY||0,a.faceX||1));
