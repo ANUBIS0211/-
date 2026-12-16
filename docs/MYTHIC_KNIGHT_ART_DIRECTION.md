@@ -28,3 +28,16 @@ The current preview applies a lightweight canvas color/lighting treatment at dra
 - Increased sprite contrast/saturation slightly with a restrained sepia warmth.
 - Added a grounded multiply contact shadow beneath sprite-rendered fighters.
 - These are runtime canvas treatments; source animation sheets remain unchanged. Verify in browser with the Knight PNGs present.
+
+
+## 2.7 Knight redesign concept approval draft
+A new original visual concept has been generated as a design reference (not a production sprite sheet):
+- Preserve a readable armored knight silhouette with silver/iron plate, restrained antique-gold trim, and a deep oxblood-red scarf/cape.
+- Helmet remains fully enclosed; use a narrow dark visor with a subtle warm reflection. No copied Hades character motifs or iconography.
+- Shield is a broad kite/round hybrid with a simple original laurel crest; sword has a clean readable blade silhouette.
+- Materials should use painterly brush texture, chipped edges, warm gold rim light, and deep wine/charcoal shadows.
+- Keep the silhouette readable at the actual gameplay sprite scale; cape and scarf shapes must not obscure sword hand, shield edge, feet, or attack arcs.
+- Keep the source Knight sheet's animation timing as a motion reference, but redraw/rebuild the character consistently across all 8 directions and all combat states.
+
+### Production gate
+The generated concept sheet is only a static visual direction reference. It is not suitable for direct runtime animation: it contains presentation panels, inconsistent pose scales, and a painted background. Production requires clean transparent per-frame sprites or a consistently gridded atlas with fixed cell size, origin, and frame metadata. Do not replace the runtime atlas with this concept image.
