@@ -41,3 +41,9 @@ A new original visual concept has been generated as a design reference (not a pr
 
 ### Production gate
 The generated concept sheet is only a static visual direction reference. It is not suitable for direct runtime animation: it contains presentation panels, inconsistent pose scales, and a painted background. Production requires clean transparent per-frame sprites or a consistently gridded atlas with fixed cell size, origin, and frame metadata. Do not replace the runtime atlas with this concept image.
+
+## 2.8.2 runtime atlas path and direction mapping
+- Corrected runtime URLs from `../../assets/knight/` to `../assets/knight/` relative to `client/preview/isometric-v2.html`; this matches the required `client/assets/knight/` upload location.
+- Corrected eight-way row selection for screen-space vectors: east=5, south-east=6, south=7, south-west=0, west=1, north-west=2, north=3, north-east=4, matching the supplied atlas row ordering.
+- Added distinct light attack clips: Melee, Melee2, and MeleeSpin mapped to combo stages 1–3.
+- Runtime still needs the binary PNG atlas folder uploaded to `client/assets/knight/` before the preview can display the supplied knight.
