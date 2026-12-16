@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101613;color:#eee;font-family:system-ui,"Microsoft YaHei",sans-serif}#wrap{height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#34403a,#0b100e)}canvas{width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block;image-rendering:auto;box-shadow:0 12px 60px #000b}#hud{position:fixed;left:16px;top:12px;padding:9px 13px;background:#101915c9;border:1px solid #a69a7955;border-radius:10px;font-size:12px;letter-spacing:.04em}#help{position:fixed;right:16px;top:12px;padding:9px 13px;background:#101915c9;border:1px solid #a69a7955;border-radius:10px;font-size:12px;color:#d6d0bc}#controls{position:fixed;right:20px;bottom:18px;display:flex;gap:10px}button{border:1px solid #d2c39a88;background:linear-gradient(#554c3c,#242b25);color:#fff;border-radius:50%;width:66px;height:66px;font-weight:700;box-shadow:0 4px 16px #0009;touch-action:none}button:active{transform:scale(.94);background:#806a49}#status{position:fixed;left:16px;bottom:16px;color:#c5bda8;font-size:11px}
 </style></head><body><div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
-<div id="hud">PIXEL BRAWL 2.4.1 · DEPTH OCCLUSION & FACING <span id="hp">　HP 100</span></div><div id="help">WASD / 方向键移动 · J 轻击 · K 重击 · L 防御</div><div id="status">原创暗黑奇幻场景原型 · 镜头左下 → 右上 · 地图约 3×3 屏</div>
+<div id="hud">PIXEL BRAWL 2.5 · KIRO ATLAS MAPPING <span id="hp">　HP 100</span></div><div id="help">WASD / 方向键移动 · J 轻击 · K 重击 · L 防御</div><div id="status">原创暗黑奇幻场景原型 · 镜头左下 → 右上 · 地图约 3×3 屏</div>
 <div id="controls"><button data-key="j">轻攻击</button><button data-key="k">重攻击</button><button data-key="l">防御</button></div>
 <script>
 (()=>{'use strict';
@@ -31,17 +31,20 @@ function drawProp(o){let p=screen(o.x,o.y);ellipse(p.x,p.y+7,o.r*.68,o.r*.27,'#0
 // Sprite-sheet animation loader. Falls back to the procedural prototype until art files are migrated.
 const spriteSheets={};
 const spriteMeta={
- idle:{file:'../assets/art/characters/kiro/idle.png',frames:35,fw:2048/35,fh:58,fps:9,loop:true},
- walk:{file:'../assets/art/characters/kiro/walk.png',frames:51,fw:2048/51,fh:40,fps:16,loop:true},
- run:{file:'../assets/art/characters/kiro/run.png',frames:14,fw:2048/14,fh:146,fps:18,loop:true},
- hit:{file:'../assets/art/characters/kiro/hit.png',frames:90,fw:2048/90,fh:22,fps:24,loop:false},
- hurt:{file:'../assets/art/characters/kiro/hurt.png',frames:58,fw:2048/58,fh:35,fps:18,loop:false},
- death:{file:'../assets/art/characters/kiro/death.png',frames:62,fw:2048/62,fh:33,fps:14,loop:false}
+ idle:{file:'../assets/art/characters/kiro/spr_kiro2_0_idle_strip35.png',frames:35,fw:2048/35,fh:58,fps:9,loop:true},
+ walk:{file:'../assets/art/characters/kiro/spr_kiro2_0_walk_strip51.png',frames:51,fw:2048/51,fh:40,fps:16,loop:true},
+ run:{file:'../assets/art/characters/kiro/spr_kiro2_0_run_strip14.png',frames:14,fw:2048/14,fh:146,fps:18,loop:true},
+ hit:{file:'../assets/art/characters/kiro/spr_kiro2_0_hit_strip90.png',frames:90,fw:2048/90,fh:22,fps:24,loop:false},
+ hurt:{file:'../assets/art/characters/kiro/spr_kiro2_0_hurt_strip58.png',frames:58,fw:2048/58,fh:35,fps:18,loop:false},
+ death:{file:'../assets/art/characters/kiro/spr_kiro2_0_death_strip62.png',frames:62,fw:2048/62,fh:33,fps:14,loop:false},
+ dash:{file:'../assets/art/characters/kiro/spr_kiro2_0_dash_strip34.png',frames:34,fw:2048/34,fh:60,fps:22,loop:false},
+ jump:{file:'../assets/art/characters/kiro/spr_kiro2_0_jump_strip85.png',frames:85,fw:2048/85,fh:24,fps:20,loop:false},
+ crouch:{file:'../assets/art/characters/kiro/spr_kiro2_0_crouch_walk_strip74.png',frames:74,fw:2048/74,fh:27,fps:14,loop:true}
 };
 for(const [name,meta] of Object.entries(spriteMeta)){const img=new Image();img.onload=()=>{spriteSheets[name]=img};img.src=meta.file}
 function drawSprite(a,p,s,now){
  const speed=len(a.vx||0,a.vy||0);
- let state=a.hp===0?'death':(a.hit>0?'hurt':(a.attack>0?'hit':(speed>95?'run':(speed>8?'walk':'idle'))));
+ let state=a.hp===0?'death':(a.hit>0?'hurt':(a.attack>0?'hit':(a.dashing?'dash':(a.crouching?'crouch':(speed>95?'run':(speed>8?'walk':'idle'))))));
  let meta=spriteMeta[state],img=spriteSheets[state];
  if(!img||!meta)return false;
  if(a.animState!==state){a.animState=state;a.animTime=0}
@@ -54,7 +57,7 @@ function drawSprite(a,p,s,now){
  const angle=Math.atan2(projectedY,projectedX);
  g.save();g.translate(p.x,p.y);g.rotate(angle);g.scale(s,s);
  // Source sheets are single-row atlases; fit to a consistent character height.
- const targetH=state==='run'?112:94,targetW=targetH*(meta.fw/meta.fh);
+ const targetH=state==='run'?116:(state==='idle'?100:96),targetW=targetH*(meta.fw/meta.fh);
  g.drawImage(img,sx,0,meta.fw,meta.fh,-targetW*.5,-targetH,targetW,targetH);
  g.restore();return true;
 }
