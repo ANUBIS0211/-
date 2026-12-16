@@ -63,7 +63,20 @@ function drawSprite(a,p,s,now){
  frame=meta.loop?frame%meta.frames:Math.min(meta.frames-1,frame);
  const cell=128,sx=frame*cell,sy=directionRow(a)*cell;
  const targetH=state==='run'?116:104,targetW=targetH;
- g.save();g.translate(p.x,p.y);g.scale(s,s);
+ // Hades-inspired treatment: warm under-light, deep ink contour and restrained gold rim.
+ g.save();
+ const pulse=.5+.5*Math.sin(now*.003+a.x*.01);
+ const halo=g.createRadialGradient(p.x,p.y-34*s,2,p.x,p.y-34*s,58*s);
+ halo.addColorStop(0,state==='hurt'?'#e85b4b33':'#d99a4b26');
+ halo.addColorStop(1,'#d99a4b00');
+ g.fillStyle=halo;g.beginPath();g.ellipse(p.x,p.y-30*s,58*s,66*s,0,0,Math.PI*2);g.fill();
+ g.translate(p.x,p.y);g.scale(s,s);
+ g.shadowColor='#100d12';g.shadowBlur=5;g.shadowOffsetY=3;
+ g.filter='saturate(1.18) contrast(1.16) brightness(1.035)';
+ g.drawImage(img,sx,sy,cell,cell,-targetW*.5,-targetH,targetW,targetH);
+ // Fine warm edge-light accent without replacing the source animation.
+ g.shadowColor='#e6a85c';g.shadowBlur=2+pulse*1.5;g.shadowOffsetY=0;
+ g.globalAlpha=.14;g.globalCompositeOperation='screen';
  g.drawImage(img,sx,sy,cell,cell,-targetW*.5,-targetH,targetW,targetH);
  g.restore();return true;
 }
@@ -123,7 +136,14 @@ foes.forEach((f,i)=>{if(f.hp<=0)return;f.attack=Math.max(0,(f.attack||0)-dt);f.h
 cam.x=clamp(player.x, W*.68,world.w-W*.68);cam.y=clamp(player.y,H*.68,world.h-H*.68);cam.x=clamp(cam.x-W*.5,0,world.w);cam.y=clamp(cam.y-H*.5,0,world.h);shake=Math.max(0,shake-dt*24);
 document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　AI '+foes.filter(f=>f.hp>0).length+'/2　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
 }
-function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.filter(a=>a.hp>0).map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else{fighter(item.value,item.color,now,item.player);if(!item.player){const p=screen(item.value.x,item.value.y);healthBar(p.x,p.y-112,42,5,item.value.hp,item.value.maxHp,'#d16b58');}}}const pp=screen(player.x,player.y);healthBar(86,52,112,7,player.hp,100,'#79b878');effects(dt);g.restore();g.fillStyle='#fff';g.font='12px system-ui';g.fillText('3× WORLD · CAMERA FOLLOW · DEPTH SORT · KILL = +10 HP',W-360,H-18)}
+function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.filter(a=>a.hp>0).map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else{fighter(item.value,item.color,now,item.player);if(!item.player){const p=screen(item.value.x,item.value.y);healthBar(p.x,p.y-112,42,5,item.value.hp,item.value.maxHp,'#d16b58');}}}const pp=screen(player.x,player.y);healthBar(86,52,112,7,player.hp,100,'#79b878');effects(dt);
+ // Subtle cinematic grade: dark wine vignette, warm central light, muted stone shadows.
+ const vignette=g.createRadialGradient(W*.52,H*.46,90,W*.52,H*.46,560);
+ vignette.addColorStop(0,'#120d1600');vignette.addColorStop(.72,'#120d1622');vignette.addColorStop(1,'#090a10a8');
+ g.fillStyle=vignette;g.fillRect(0,0,W,H);
+ const ember=g.createRadialGradient(W*.52,H*.48,4,W*.52,H*.48,330);
+ ember.addColorStop(0,'#b36c3020');ember.addColorStop(1,'#b36c3000');g.fillStyle=ember;g.fillRect(0,0,W,H);
+ g.restore();g.fillStyle='#d8c5a2';g.font='12px system-ui';g.fillText('MYTHIC ARENA · 3× WORLD · DEPTH SORT · KILL = +10 HP',W-390,H-18)}
 function frame(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt,t);render(dt,t);requestAnimationFrame(frame)}
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='j')attack(player,false);if(k==='k')attack(player,true)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
