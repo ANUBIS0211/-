@@ -1,6 +1,6 @@
 {
   "idle": {
-    "file": "spr_kiro2_0_idle_strip35.png",
+    "file": "idle.png",
     "frames": 35,
     "frameWidth": 58.51428571428571,
     "frameHeight": 58,
@@ -8,7 +8,7 @@
     "loop": true
   },
   "walk": {
-    "file": "spr_kiro2_0_walk_strip51.png",
+    "file": "walk.png",
     "frames": 51,
     "frameWidth": 40.15686274509804,
     "frameHeight": 40,
@@ -16,7 +16,7 @@
     "loop": true
   },
   "run": {
-    "file": "spr_kiro2_0_run_strip14.png",
+    "file": "run.png",
     "frames": 14,
     "frameWidth": 146.28571428571428,
     "frameHeight": 146,
@@ -24,7 +24,7 @@
     "loop": true
   },
   "hit": {
-    "file": "spr_kiro2_0_hit_strip90.png",
+    "file": "hit.png",
     "frames": 90,
     "frameWidth": 22.755555555555556,
     "frameHeight": 22,
@@ -32,7 +32,7 @@
     "loop": false
   },
   "hurt": {
-    "file": "spr_kiro2_0_hurt_strip58.png",
+    "file": "hurt.png",
     "frames": 58,
     "frameWidth": 35.310344827586206,
     "frameHeight": 35,
@@ -40,7 +40,7 @@
     "loop": false
   },
   "death": {
-    "file": "spr_kiro2_0_death_strip62.png",
+    "file": "death.png",
     "frames": 62,
     "frameWidth": 33.03225806451613,
     "frameHeight": 33,
@@ -48,7 +48,7 @@
     "loop": false
   },
   "dash": {
-    "file": "spr_kiro2_0_dash_strip34.png",
+    "file": "dash.png",
     "frames": 34,
     "frameWidth": 60.23529411764706,
     "frameHeight": 60,
@@ -56,7 +56,7 @@
     "loop": false
   },
   "jump": {
-    "file": "spr_kiro2_0_jump_strip85.png",
+    "file": "jump_unused.png",
     "frames": 85,
     "frameWidth": 24.094117647058823,
     "frameHeight": 24,
@@ -64,7 +64,7 @@
     "loop": false
   },
   "crouch": {
-    "file": "spr_kiro2_0_crouch_walk_strip74.png",
+    "file": "crouch_walk.png",
     "frames": 74,
     "frameWidth": 27.675675675675677,
     "frameHeight": 27,
