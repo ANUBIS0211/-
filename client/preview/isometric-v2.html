@@ -97,7 +97,7 @@ function attack(a,heavy){
   const dx=f.x-a.x,dy=f.y-a.y,d=len(dx,dy)||1;
   const facing=(dx*fx+dy*fy)/d;
   if(d<range&&facing>-.05){
-   f.hp=Math.max(0,f.hp-damage);f.hit=.18;
+   const wasAlive=f.hp>0;f.hp=Math.max(0,f.hp-damage);f.hit=.18;if(wasAlive&&f.hp===0&&!f.rewarded){f.rewarded=true;player.hp=Math.min(100,player.hp+10);burst(f.x,f.y,true);}
    const knock=heavy?104:(combo===3?82:42);
    f.x+=dx/d*knock;f.y+=dy/d*knock;
    burst(f.x,f.y,heavy||combo===3);shake=heavy?11:(combo===3?8:4);globalHitStop=Math.max(globalHitStop,heavy?.095:(combo===3?.075:.045));
