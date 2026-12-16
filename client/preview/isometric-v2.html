@@ -31,19 +31,24 @@ function drawProp(o){let p=screen(o.x,o.y);ellipse(p.x,p.y+7,o.r*.68,o.r*.27,'#0
 // 2D HD Character Knight: 15 columns × 8 directional rows, 128px cells.
 const spriteSheets={};
 const spriteMeta={
- idle:{file:'../assets/knight/Idle.png',frames:15,fps:7,loop:true},
- walk:{file:'../assets/knight/Walk.png',frames:15,fps:12,loop:true},
- run:{file:'../assets/knight/Run.png',frames:15,fps:16,loop:true},
- hit:{file:'../assets/knight/Melee.png',frames:15,fps:18,loop:false},
- light1:{file:'../assets/knight/Melee.png',frames:15,fps:18,loop:false},
- light2:{file:'../assets/knight/Melee2.png',frames:15,fps:18,loop:false},
- light3:{file:'../assets/knight/MeleeSpin.png',frames:15,fps:20,loop:false},
- heavy:{file:'../assets/knight/Kick.png',frames:15,fps:18,loop:false},
- hurt:{file:'../assets/knight/TakeDamage.png',frames:15,fps:16,loop:false},
- death:{file:'../assets/knight/Die.png',frames:15,fps:12,loop:false},
- guard:{file:'../assets/knight/ShieldBlockMid.png',frames:15,fps:10,loop:true},
- crouch:{file:'../assets/knight/CrouchRun.png',frames:15,fps:12,loop:true},
- dash:{file:'../assets/knight/Rolling.png',frames:15,fps:18,loop:false}
+ idle:{file:'../assets/knight/idle.png',frames:15,fps:7,loop:true},
+ walk:{file:'../assets/knight/walk.png',frames:15,fps:12,loop:true},
+ run:{file:'../assets/knight/run.png',frames:15,fps:16,loop:true},
+ light1:{file:'../assets/knight/light_attack.png',frames:15,fps:18,loop:false},
+ light2:{file:'../assets/knight/light_attack_2.png',frames:15,fps:18,loop:false},
+ light3:{file:'../assets/knight/light_attack_3.png',frames:15,fps:18,loop:false},
+ heavy:{file:'../assets/knight/heavy_attack.png',frames:15,fps:16,loop:false},
+ hurt:{file:'../assets/knight/hurt.png',frames:15,fps:16,loop:false},
+ death:{file:'../assets/knight/death.png',frames:15,fps:12,loop:false},
+ guardStart:{file:'../assets/knight/guard_start.png',frames:15,fps:14,loop:false},
+ guard:{file:'../assets/knight/guard.png',frames:15,fps:10,loop:true},
+ crouch:{file:'../assets/knight/crouch_run.png',frames:15,fps:12,loop:true},
+ dash:{file:'../assets/knight/dodge_roll.png',frames:15,fps:18,loop:false},
+ runBackwards:{file:'../assets/knight/run_backwards.png',frames:15,fps:12,loop:true},
+ strafeLeft:{file:'../assets/knight/strafe_left.png',frames:15,fps:12,loop:true},
+ strafeRight:{file:'../assets/knight/strafe_right.png',frames:15,fps:12,loop:true},
+ turn180:{file:'../assets/knight/turn_180.png',frames:15,fps:16,loop:false},
+ unsheath:{file:'../assets/knight/unsheath.png',frames:15,fps:12,loop:false}
 };
 for(const [name,meta] of Object.entries(spriteMeta)){
  const img=new Image();
@@ -57,11 +62,11 @@ function directionRow(a){
 }
 function drawSprite(a,p,s,now){
  const speed=len(a.vx||0,a.vy||0);
- const state=a.hp<=0?'death':(a.hit>0?'hurt':(a.guard?'guard':(a.attack>0?(a.heavy?'heavy':('light'+clamp(a.comboStep||1,1,3))):(a.dashing?'dash':(a.crouching?'crouch':(speed>95?'run':(speed>8?'walk':'idle')))))));
- const meta=spriteMeta[state]||spriteMeta.hit,img=spriteSheets[state]||spriteSheets.hit;
+ const state=a.hp<=0?'death':(a.hit>0?'hurt':(a.guard?(a.animState==='guardStart'&&a.animTime<.25?'guardStart':'guard'):(a.attack>0?(a.heavy?'heavy':('light'+clamp(a.comboStep||1,1,3))):(a.dashing?'dash':(a.crouching?'crouch':(speed>95?'run':(speed>8?'walk':'idle')))))));
+ const meta=spriteMeta[state],img=spriteSheets[state];
  if(!img||!meta)return false;
  if(a.animState!==state){a.animState=state;a.animTime=0}
- a.animTime=(a.animTime||0)+1/60;
+ a.animTime=(a.animTime||0)+Math.min(.05,Math.max(0,a.frameDt||1/60));
  let frame=Math.floor(a.animTime*meta.fps);
  frame=meta.loop?frame%meta.frames:Math.min(meta.frames-1,frame);
  const cell=128,sx=frame*cell,sy=directionRow(a)*cell;
@@ -83,7 +88,7 @@ function drawSprite(a,p,s,now){
  g.drawImage(img,sx,sy,cell,cell,-targetW*.5,-targetH,targetW,targetH);
  g.restore();return true;
 }
-function fighter(a,color,now,isPlayer=false){let p=screen(a.x,a.y),depth=clamp((a.y/world.h),0,1),s=.78+depth*.28,move=len(a.vx||0,a.vy||0),phase=a.gait||now*.006,bob=Math.abs(Math.sin(phase*2))*2.5*clamp(move/190,0,1);
+function fighter(a,color,now,isPlayer=false,dt=1/60){a.frameDt=dt;let p=screen(a.x,a.y),depth=clamp((a.y/world.h),0,1),s=.78+depth*.28,move=len(a.vx||0,a.vy||0),phase=a.gait||now*.006,bob=Math.abs(Math.sin(phase*2))*2.5*clamp(move/190,0,1);
 if(drawSprite(a,p,s,now)){
  // Ground contact shadow is drawn below the sprite, then combat overlays above it.
  g.save();g.globalCompositeOperation='multiply';ellipse(p.x,p.y+2,25*s,9*s,'#17101899');g.restore();
@@ -155,7 +160,7 @@ foes.forEach((f,i)=>{if(f.hp<=0)return;f.attack=Math.max(0,(f.attack||0)-dt);f.h
 cam.x=clamp(player.x, W*.68,world.w-W*.68);cam.y=clamp(player.y,H*.68,world.h-H*.68);cam.x=clamp(cam.x-W*.5,0,world.w);cam.y=clamp(cam.y-H*.5,0,world.h);shake=Math.max(0,shake-dt*24);
 document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　AI '+foes.filter(f=>f.hp>0).length+'/2　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
 }
-function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.filter(a=>a.hp>0).map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else{fighter(item.value,item.color,now,item.player);if(!item.player){const p=screen(item.value.x,item.value.y);healthBar(p.x,p.y-112,42,5,item.value.hp,item.value.maxHp,'#d16b58');}}}const pp=screen(player.x,player.y);healthBar(86,52,112,7,player.hp,100,'#79b878');effects(dt);
+function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.filter(a=>a.hp>0).map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else{fighter(item.value,item.color,now,item.player,dt);if(!item.player){const p=screen(item.value.x,item.value.y);healthBar(p.x,p.y-112,42,5,item.value.hp,item.value.maxHp,'#d16b58');}}}const pp=screen(player.x,player.y);healthBar(86,52,112,7,player.hp,100,'#79b878');effects(dt);
  // Subtle cinematic grade: dark wine vignette, warm central light, muted stone shadows.
  const vignette=g.createRadialGradient(W*.52,H*.46,90,W*.52,H*.46,560);
  vignette.addColorStop(0,'#120d1600');vignette.addColorStop(.72,'#120d1622');vignette.addColorStop(1,'#090a10a8');
