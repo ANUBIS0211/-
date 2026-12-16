@@ -9,9 +9,9 @@
 (()=>{'use strict';
 const c=document.querySelector('#game'),g=c.getContext('2d'),W=960,H=540;
 const world={w:2880,h:1620},cam={x:0,y:0};
-const keys={};let last=0,shake=0,particles=[];
+const keys={};let last=0,shake=0,particles=[],globalHitStop=0;
 const player={x:1370,y:850,vx:0,vy:0,hp:100,faceX:1,faceY:0,gait:0,attack:0,heavy:false,guard:false,hit:0,comboStep:0,comboWindow:0,hitStop:0};
-const foes=[{x:1600,y:720,hp:100,phase:0},{x:1130,y:990,hp:100,phase:2.1}];
+const foes=[{x:1600,y:720,hp:100,maxHp:100,phase:0,rewarded:false},{x:1130,y:990,hp:100,maxHp:100,phase:2.1,rewarded:false}];
 const props=[{x:1040,y:620,r:54,type:'pillar'},{x:1760,y:600,r:62,type:'statue'},{x:1850,y:1080,r:58,type:'pillar'},{x:850,y:1120,r:64,type:'statue'},{x:1450,y:420,r:48,type:'brazier'},{x:2050,y:850,r:50,type:'brazier'}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),len=(x,y)=>Math.hypot(x,y);
 function iso(x,y){return {x:(x-y)*.53,y:(x+y)*.265}}
@@ -100,18 +100,18 @@ function attack(a,heavy){
    f.hp=Math.max(0,f.hp-damage);f.hit=.18;
    const knock=heavy?104:(combo===3?82:42);
    f.x+=dx/d*knock;f.y+=dy/d*knock;
-   burst(f.x,f.y,heavy||combo===3);shake=heavy?11:(combo===3?8:4);
+   burst(f.x,f.y,heavy||combo===3);shake=heavy?11:(combo===3?8:4);globalHitStop=Math.max(globalHitStop,heavy?.095:(combo===3?.075:.045));
   }
  }
  if(heavy){a.vx+=fx*135;a.vy+=fy*135;}
  burst(a.x+fx*65,a.y+fy*65,heavy||combo===3);
 }
-function update(dt,now){let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);move(player,ix,iy,dt);player.attack=Math.max(0,player.attack-dt);player.comboWindow=Math.max(0,player.comboWindow-dt);if(player.comboWindow===0)player.comboStep=0;player.hitStop=Math.max(0,player.hitStop-dt);player.hit=Math.max(0,player.hit-dt);player.guard=!!keys.l;
-foes.forEach((f,i)=>{f.attack=Math.max(0,(f.attack||0)-dt);f.hit=Math.max(0,(f.hit||0)-dt);let dx=player.x-f.x,dy=player.y-f.y,d=len(dx,dy);if(d>125)move(f,dx/d,dy/d,dt);else{move(f,0,0,dt);if(!f.attack){f.attack=.6;player.hp=Math.max(0,player.hp-(player.guard?1:5));player.hit=.1}}});
+function update(dt,now){globalHitStop=Math.max(0,globalHitStop-dt);if(globalHitStop>0){player.attack=Math.max(0,player.attack-dt*.15);foes.forEach(f=>f.hit=Math.max(0,(f.hit||0)-dt*.15));return;}let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);move(player,ix,iy,dt);player.attack=Math.max(0,player.attack-dt);player.comboWindow=Math.max(0,player.comboWindow-dt);if(player.comboWindow===0)player.comboStep=0;player.hitStop=Math.max(0,player.hitStop-dt);player.hit=Math.max(0,player.hit-dt);player.guard=!!keys.l;
+foes.forEach((f,i)=>{if(f.hp<=0)return;f.attack=Math.max(0,(f.attack||0)-dt);f.hit=Math.max(0,(f.hit||0)-dt);let dx=player.x-f.x,dy=player.y-f.y,d=len(dx,dy);if(d>125)move(f,dx/d,dy/d,dt);else{move(f,0,0,dt);if(!f.attack){f.attack=.6;player.hp=Math.max(0,player.hp-(player.guard?1:5));player.hit=.1}}});
 cam.x=clamp(player.x, W*.68,world.w-W*.68);cam.y=clamp(player.y,H*.68,world.h-H*.68);cam.x=clamp(cam.x-W*.5,0,world.w);cam.y=clamp(cam.y-H*.5,0,world.h);shake=Math.max(0,shake-dt*24);
-document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
+document.querySelector('#hp').textContent='HP '+Math.ceil(player.hp)+'　AI '+foes.filter(f=>f.hp>0).length+'/2　'+(player.comboStep?'COMBO ×'+player.comboStep:'');
 }
-function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else fighter(item.value,item.color,now,item.player)}effects(dt);g.restore();g.fillStyle='#fff';g.font='12px system-ui';g.fillText('3× WORLD · CAMERA FOLLOW · DEPTH SORT',W-260,H-18)}
+function render(dt,now){g.save();if(shake)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);floor();const drawables=[...props.map(o=>({y:o.y,kind:'prop',value:o})),...foes.filter(a=>a.hp>0).map(a=>({y:a.y,kind:'fighter',value:a,color:'#9b7950'})),{y:player.y,kind:'fighter',value:player,color:'#713d43',player:true}].sort((a,b)=>a.y-b.y);for(const item of drawables){if(item.kind==='prop')drawProp(item.value);else fighter(item.value,item.color,now,item.player)}effects(dt);g.restore();g.fillStyle='#fff';g.font='12px system-ui';g.fillText('3× WORLD · CAMERA FOLLOW · DEPTH SORT · KILL = +10 HP',W-360,H-18)}
 function frame(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt,t);render(dt,t);requestAnimationFrame(frame)}
 addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='j')attack(player,false);if(k==='k')attack(player,true)});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
