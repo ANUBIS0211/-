@@ -31,15 +31,15 @@ function drawProp(o){let p=screen(o.x,o.y);ellipse(p.x,p.y+7,o.r*.68,o.r*.27,'#0
 // Sprite-sheet animation loader. Falls back to the procedural prototype until art files are migrated.
 const spriteSheets={};
 const spriteMeta={
- idle:{file:'../assets/art/characters/kiro/spr_kiro2_0_idle_strip35.png',frames:35,fw:2048/35,fh:58,fps:9,loop:true},
- walk:{file:'../assets/art/characters/kiro/spr_kiro2_0_walk_strip51.png',frames:51,fw:2048/51,fh:40,fps:16,loop:true},
- run:{file:'../assets/art/characters/kiro/spr_kiro2_0_run_strip14.png',frames:14,fw:2048/14,fh:146,fps:18,loop:true},
- hit:{file:'../assets/art/characters/kiro/spr_kiro2_0_hit_strip90.png',frames:90,fw:2048/90,fh:22,fps:24,loop:false},
- hurt:{file:'../assets/art/characters/kiro/spr_kiro2_0_hurt_strip58.png',frames:58,fw:2048/58,fh:35,fps:18,loop:false},
- death:{file:'../assets/art/characters/kiro/spr_kiro2_0_death_strip62.png',frames:62,fw:2048/62,fh:33,fps:14,loop:false},
- dash:{file:'../assets/art/characters/kiro/spr_kiro2_0_dash_strip34.png',frames:34,fw:2048/34,fh:60,fps:22,loop:false},
- jump:{file:'../assets/art/characters/kiro/spr_kiro2_0_jump_strip85.png',frames:85,fw:2048/85,fh:24,fps:20,loop:false},
- crouch:{file:'../assets/art/characters/kiro/spr_kiro2_0_crouch_walk_strip74.png',frames:74,fw:2048/74,fh:27,fps:14,loop:true}
+ idle:{file:'../assets/art/characters/kiro/idle.png',frames:35,fw:2048/35,fh:58,fps:9,loop:true},
+ walk:{file:'../assets/art/characters/kiro/walk.png',frames:51,fw:2048/51,fh:40,fps:16,loop:true},
+ run:{file:'../assets/art/characters/kiro/run.png',frames:14,fw:2048/14,fh:146,fps:18,loop:true},
+ hit:{file:'../assets/art/characters/kiro/hit.png',frames:90,fw:2048/90,fh:22,fps:24,loop:false},
+ hurt:{file:'../assets/art/characters/kiro/hurt.png',frames:58,fw:2048/58,fh:35,fps:18,loop:false},
+ death:{file:'../assets/art/characters/kiro/death.png',frames:62,fw:2048/62,fh:33,fps:14,loop:false},
+ dash:{file:'../assets/art/characters/kiro/dash.png',frames:34,fw:2048/34,fh:60,fps:22,loop:false},
+ jump:{file:'../assets/art/characters/kiro/jump_unused.png',frames:85,fw:2048/85,fh:24,fps:20,loop:false},
+ crouch:{file:'../assets/art/characters/kiro/crouch_walk.png',frames:74,fw:2048/74,fh:27,fps:14,loop:true}
 };
 for(const [name,meta] of Object.entries(spriteMeta)){const img=new Image();img.onload=()=>{spriteSheets[name]=img};img.src=meta.file}
 function drawSprite(a,p,s,now){
