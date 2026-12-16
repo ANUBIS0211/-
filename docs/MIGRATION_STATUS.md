@@ -67,3 +67,8 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Added brief global hit-stop on successful hits, with a stronger pause for heavy attacks and the third light-combo hit.
 - This pass is code-reviewed by source inspection only; no browser runtime or automated test runner is configured in this repository.
 - Kiro PNG sprite sheets are still not committed; the character renderer therefore continues to use the procedural fallback until assets are uploaded.
+
+## 2.5.3 combat HUD pass
+- Added a player health bar and per-AI health bars above living opponents.
+- Kept remaining-AI count and combo stage in the HUD text.
+- This is a visual HUD addition; no automated browser test or screenshot validation is configured yet.
