@@ -46,3 +46,9 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Sprite animation frame time now advances per fighter and resets on animation-state transitions instead of deriving every animation frame from global wall-clock time.
 - Sprite orientation now rotates according to the isometric-projected movement/facing vector rather than only flipping horizontally.
 - The PNG sheets remain absent from the repository; procedural fallback is still expected until the original art assets are uploaded and their actual atlas dimensions are verified.
+
+## 2.5 Kiro atlas mapping pass
+- Inspected the available local Kiro RGBA strips: idle 2048×58 (35 frames), walk 2048×40 (51), run 2048×146 (14), hit 2048×22 (90), hurt 2048×35 (58), death 2048×33 (62), dash 2048×60 (34), jump 2048×24 (85), crouch-walk 2048×27 (74).
+- Corrected the preview loader to use the real sprite-strip filenames and actual per-strip frame dimensions; added dash, jump, and crouch animation entries.
+- Updated animation metadata JSON accordingly.
+- **Important:** these PNG files are present in the working asset bundle but have not yet been committed as binary blobs to this GitHub branch. Until the nine PNG files are uploaded to `client/assets/art/characters/kiro/`, the browser preview will use its procedural fallback. Animation state/atlas mapping is prepared, not yet visually verified.
