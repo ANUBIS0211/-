@@ -52,3 +52,9 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Corrected the preview loader to use the real sprite-strip filenames and actual per-strip frame dimensions; added dash, jump, and crouch animation entries.
 - Updated animation metadata JSON accordingly.
 - **Important:** these PNG files are present in the working asset bundle but have not yet been committed as binary blobs to this GitHub branch. Until the nine PNG files are uploaded to `client/assets/art/characters/kiro/`, the browser preview will use its procedural fallback. Animation state/atlas mapping is prepared, not yet visually verified.
+
+## 2.5.1 Kiro asset bundle prepared
+- Re-checked source archive and confirmed exact filenames and dimensions for nine Kiro sprite strips.
+- Corrected preview asset URLs to `idle.png`, `walk.png`, `run.png`, `hit.png`, `hurt.png`, `death.png`, `dash.png`, `jump_unused.png`, and `crouch_walk.png`.
+- Generated a compact downloadable asset bundle with the nine original RGBA PNG strips and matching animation metadata.
+- **GitHub binary upload is still pending**: this connector exposes text/file-content operations but no direct local-file upload operation for these binary PNGs. The downloadable bundle is ready for manual upload into `client/assets/art/characters/kiro/`.
