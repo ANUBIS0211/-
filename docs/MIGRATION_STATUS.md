@@ -72,3 +72,11 @@ These binary assets are intentionally not marked as migrated. Add them in a sepa
 - Added a player health bar and per-AI health bars above living opponents.
 - Kept remaining-AI count and combo stage in the HUD text.
 - This is a visual HUD addition; no automated browser test or screenshot validation is configured yet.
+
+## 2026-12-16 · 2.8.5 combat integration update
+- Corrected the guard-start animation to transition into the looping guard stance after its startup clip.
+- Implemented directional shield blocking: attacks within the frontal guard arc deal chip damage; attacks from outside the arc deal full damage and trigger hurt feedback.
+- Added brief gold shield impact feedback for successful blocks.
+- Updated the preview launcher text to advertise the current combat prototype features.
+- Remaining external dependency: the 18 PNG knight sheets and `atlas.json` are still absent from `client/assets/knight/`; the PowerShell installer is ready but must be run on the user's local clone with the runtime ZIP.
+- Validation status: GitHub source and tree checks only. No Actions workflows are configured, and browser runtime/visual tests have not yet been performed.
