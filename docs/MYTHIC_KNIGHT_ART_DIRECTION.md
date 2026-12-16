@@ -22,3 +22,9 @@ Move the supplied knight toward a dark mythological, painterly action-game prese
 
 ## Technical note
 The current preview applies a lightweight canvas color/lighting treatment at draw time. It does not repaint the source PNGs. A true hand-painted conversion requires redrawing or regenerating each animation frame consistently, then validating all directional rows and frame alignment.
+
+## 2.6.1 combat readability pass
+- Added warm-gold shield arc, light/heavy weapon trails, and hit flash overlays to the sprite-rendered path (previously the sprite path returned before these overlays could render).
+- Increased sprite contrast/saturation slightly with a restrained sepia warmth.
+- Added a grounded multiply contact shadow beneath sprite-rendered fighters.
+- These are runtime canvas treatments; source animation sheets remain unchanged. Verify in browser with the Knight PNGs present.
