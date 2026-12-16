@@ -67,3 +67,5 @@ The generated concept sheet is only a static visual direction reference. It is n
 - A frontal block (dot threshold 0.34) applies 1 chip damage and emits a short gold impact burst; an attack from behind or outside the guard arc applies the full 5 damage and triggers the hurt state.
 - Added a brief block feedback timer and shield spark overlay.
 - Static source verification completed; actual feel/balance and browser rendering remain unverified until the atlas is installed and the preview is run.
+
+- Follow-up source check corrected the shield spark arc radius/angle arguments before runtime testing.
