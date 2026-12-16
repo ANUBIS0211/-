@@ -15,3 +15,15 @@ This is a prototype, not the production game. Character drawings and environment
 
 ## Run
 Open `preview/isometric-v2.html` in a modern desktop or mobile browser. Keyboard: WASD / arrows, J, K, L. Touch controls are shown on screen.
+
+## Install the HD Knight runtime atlas
+
+The preview expects the 18 PNG sheets and `atlas.json` under `client/assets/knight/`.
+Download the runtime bundle supplied in the project conversation, then from the repository root in PowerShell run:
+
+```powershell
+git switch dev/2.3-isometric
+.\scripts\install-knight-assets.ps1 -ZipPath "$env:USERPROFILE\Downloads\pixel-brawl-knight-runtime-assets.zip"
+```
+
+The helper validates the expected archive entries, extracts them to the exact runtime directory, commits the files, and pushes the development branch. If Git reports that there is nothing to commit, inspect `git status` and confirm the assets are already present before proceeding.
