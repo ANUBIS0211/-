@@ -56,3 +56,8 @@ The generated concept sheet is only a static visual direction reference. It is n
 - Added metadata entries for guard start, backwards run, strafing, 180-degree turn, and unsheathing. The directional row map remains aligned with the atlas order: SW, W, NW, N, NE, E, SE, S.
 - **Binary PNG upload remains pending.** The GitHub connection can update text files, but this workflow has not uploaded the 18 binary sheets. Extract the supplied runtime ZIP into `client/assets/knight/` before browser verification.
 - Verification performed: ZIP inventory and PNG dimensions checked locally; source references checked against the archive. Browser visual/runtime testing is not yet performed.
+
+## 2.8.4 guard animation transition fix
+- Fixed the guard state selector so the non-looping `guard_start` clip advances to the looping `guard` clip after 0.25 seconds.
+- Previously the selector returned `guardStart` on both sides of the elapsed-time condition, leaving the startup pose held indefinitely.
+- Static source check confirms the transition now has distinct startup and loop states. Browser verification still depends on uploading the PNG atlas.
